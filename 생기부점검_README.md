@@ -1,37 +1,54 @@
-# 학생별 생활기록부 점검·평가 에이전트
+# 학생별 생활기록부(과세특) 점검·보완 에이전트
 
-Claude Code에서 이 저장소를 열고 `/saenggibu-check` 를 실행하거나 "예시학생 생기부 점검해줘"라고 요청하면 됩니다.
+Claude Code에서 이 저장소를 열고 `/saenggibu-check` 를 실행하거나, 예를 들어 "S01 철학과로 생기부 점검해줘"라고 요청하면 됩니다.
+
+## 흐름
+
+```
+교사 입력: 학생 + 희망 학과·계열
+ 1. major-persona-writer  학과 맞춤 전공 전문 입학사정관 프롬프트를 매번 새로 작성
+ 2. ipsa-evaluator        그 사정관 관점으로 과세특 평가 → 부족한 점 G1, G2…
+ 3. suhaeng-analyzer      (교과별) 수행평가 결과물에 그 부족한 점을 메울 증거가 있는가
+    curriculum-mapper     (교과별) 성취기준·성취수준·교과역량과 부족한 점 연결
+ 4. bowan-advisor         기재요령·우수사례 원칙·대학 서류평가 준거로 설명 → 보완책 + 과세특 수정안
+```
+
+보완책은 네 종류로 나뉩니다.
+- **A 기재 보완**: 학생이 수행평가에서 이미 했는데 세특에 빠진 것
+- **B 기재 수정**: 과장·근거 없음·기재요령 위반 문장
+- **C 지도·관찰 보완**: 결과물에도 없는 것 → 남은 학기 수업·수행평가 설계 (실제 관찰 후에만 기록)
+- **D 과목 선택 안내**: 전공 연계 과목 공백
 
 ## 구성
 
 | 파일 | 역할 |
 |---|---|
-| `.claude/skills/saenggibu-check/SKILL.md` | 오케스트레이터: 어떤 서브에이전트를 어떤 순서로 부를지 결정 |
-| `.claude/agents/ipsa-prompt-writer.md` | **(A-1)** 학생 맥락에 맞춰 입학사정관 프롬프트를 **매번 새로** 작성 (생기부는 읽지 않음) |
-| `.claude/agents/ipsa-evaluator.md` | **(A-2)** 새로 받은 프롬프트의 관점으로 생기부 전체 분석 |
-| `.claude/agents/suhaeng-analyzer.md` | **(B-1)** 수행평가 결과물 → 관찰 증거(E1, E2…) 추출 |
-| `.claude/agents/curriculum-mapper.md` | **(B-2)** 증거 → 성취기준·성취수준(A~E)·교과역량 매핑 |
-| `.claude/agents/record-auditor.md` | **(B-3)** 종합해서 세특 점검(근거·교육과정 연계·기재요령·바이트) + 수정안 |
-| `references/기재요령_체크리스트.md` | 기재 금지·주의 사항(당해 연도 기준으로 갱신 필요) |
+| `.claude/skills/saenggibu-check/SKILL.md` | 오케스트레이터 |
+| `.claude/agents/major-persona-writer.md` | 1. 학과별 전공 사정관 프롬프트 작성 (생기부는 읽지 않음) |
+| `.claude/agents/ipsa-evaluator.md` | 2. 과세특 중심 평가, 부족한 점 목록 |
+| `.claude/agents/suhaeng-analyzer.md` | 3. 수행평가 결과물 → 관찰 증거 E# |
+| `.claude/agents/curriculum-mapper.md` | 3. 성취기준·성취수준·역량 매핑 |
+| `.claude/agents/bowan-advisor.md` | 4. 근거 기준 설명 + 보완책 + 수정안 |
+| `references/대학_서류평가_준거.md` | 5개 대학 공동연구 3요소, 서울대 기준·전공 연계 과목 안내 (출처 포함) |
+| `references/기재_우수사례_원칙.md` | 교육부 기재 원칙, 우수 과세특의 특징 |
+| `references/기재요령_체크리스트.md` | 기재 금지·주의 사항 |
 | `scripts/neis_bytes.py` | NEIS 바이트 계산기 |
 
-```
-(A) ipsa-prompt-writer ─(새 프롬프트)─▶ ipsa-evaluator
-(B) suhaeng-analyzer ─▶ curriculum-mapper ─▶ record-auditor
-```
-
-## 사용 준비
+## 준비
 1. `students/_예시학생/` 을 복사해 `students/<가명ID>/` 를 만들고 `profile.md`, `생기부.*`, `수행평가/` 를 채웁니다.
-2. `curriculum/<교과>/` 에 성취기준·성취수준·교과역량·평가계획 원문을 넣습니다. (없으면 결과에 `[출처 미확인]` 표시가 붙습니다)
-3. `curriculum/기재요령/` 에 올해 기재요령 발췌를 넣으면 체크리스트보다 우선 적용됩니다.
+2. 기준 자료를 넣을수록 정확해집니다(없으면 기본 참고본 + `[출처 미확인]` 표시):
+   - `curriculum/<교과>/` 성취기준·성취수준·평가계획
+   - `curriculum/기재요령/` 올해 기재요령
+   - `curriculum/기재우수사례/` 교육청·학교 사례집
+   - `curriculum/대학자료/` 지원 대학 학종 안내서, 전공 연계 과목 안내
 
 ## 요청 예시
-- "S01 입학사정관 관점으로 평가해줘" → A
-- "S01 입학사정관 3가지 관점으로 비교해줘" → A를 페르소나 바꿔 3회
-- "S01 윤리와 사상 칸트 논술 수행평가 보고 세특 점검해줘" → B
-- "S01 전부 점검" → B 후 A
+- "S01 철학과로 점검해줘"
+- "S01 윤리와 사상만, 법학과 관점으로"
+- "S01 철학과 사정관 3명 관점으로 비교해줘"
+- "S01 철학과 vs 법학과로 비교해줘"
 
-결과는 `reports/<학생>/` 에 날짜별 md 파일로 저장됩니다.
+결과는 `reports/<학생>/` 에 `_1_전공사정관평가`, `_2_<교과>_수행평가분석`, `_3_<교과>_성취기준매핑`, `_4_보완책` 으로 저장됩니다.
 
 ## 개인정보
-`students/` 와 `reports/` 는 `.gitignore` 로 커밋되지 않습니다(예시 폴더 제외). 실명 대신 가명 ID를 쓰세요. 평가·수정안은 참고 자료이며 최종 기재 판단은 교사에게 있습니다.
+`students/` 와 `reports/` 는 커밋되지 않습니다(예시 폴더 제외). 실명 대신 가명 ID를 쓰세요. 평가·보완책은 참고 자료이며 최종 기재 판단은 교사에게 있습니다.
