@@ -1,0 +1,5 @@
+# 학생 개인정보 — 커밋 금지 (예시 폴더만 허용)
+students/*
+!students/_예시학생/
+reports/*
+!reports/.gitkeep
