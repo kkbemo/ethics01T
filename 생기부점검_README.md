@@ -29,6 +29,8 @@ Claude Code에서 이 저장소를 열고 `/saenggibu-check` 를 실행하거나
 | `.claude/agents/suhaeng-analyzer.md` | 3. 수행평가 결과물 → 관찰 증거 E# |
 | `.claude/agents/curriculum-mapper.md` | 3. 성취기준·성취수준·역량 매핑 |
 | `.claude/agents/bowan-advisor.md` | 4. 근거 기준 설명 + 보완책 + 수정안 |
+| `references/감식안_기준서.md` | 교사 제공 감식안 기준서 (서울대 중심 원리, 계열 모듈, 3단계 교차 검증, 루브릭) |
+| `references/감식안_기준서_검증메모.md` | 기준서 검증 결과 (충돌 시 우선) |
 | `references/대학_서류평가_준거.md` | 5개 대학 공동연구 3요소, 서울대 기준·전공 연계 과목 안내 (출처 포함) |
 | `references/기재_우수사례_원칙.md` | 교육부 기재 원칙, 우수 과세특의 특징 |
 | `references/기재요령_체크리스트.md` | 기재 금지·주의 사항 |
