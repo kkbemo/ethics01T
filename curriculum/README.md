@@ -1,6 +1,6 @@
 # 교육과정 기준 자료 폴더
 
-`curriculum-mapper` 와 `record-auditor` 는 여기 있는 문서를 **최우선 근거**로 씁니다. 비어 있으면 배경지식으로 매핑하고 `[출처 미확인]` 표시를 붙입니다.
+`curriculum-mapper` 와 `bowan-advisor` 는 여기 있는 문서를 **최우선 근거**로 씁니다. 비어 있으면 배경지식으로 매핑하고 `[출처 미확인]` 표시를 붙입니다.
 
 ```
 curriculum/
